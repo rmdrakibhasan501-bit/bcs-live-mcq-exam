@@ -399,19 +399,26 @@ st.markdown("""
 </div>
 """, unsafe_allow_html=True)
 
-api_key = os.getenv("GEMINI_API_KEY", "").strip()
+def get_gemini_api_key():
+  try:
+    if "GEMINI_API_KEY" in st.secrets and st.secrets["GEMINI_API_KEY"]:
+      return str(st.secrets["GEMINI_API_KEY"]).strip()
+  except Exception:
+    pass
+
+  env_key = os.getenv("GEMINI_API_KEY", "").strip()
+  if env_key:
+    return env_key
+
+  return ""
+
+
+api_key = get_gemini_api_key()
+
 if not api_key:
-    st.warning("🔑 প্রথমবার সেটআপ: নিচে আপনার Gemini API Key (`AIzaSy...`) দিয়ে সেভ করুন।")
-    kc1, kc2 = st.columns([4, 1])
-    with kc1:
-        nk = st.text_input("API Key", type="password", label_visibility="collapsed", placeholder="AIzaSy...")
-    with kc2:
-        if st.button("💾 Save Key", use_container_width=True) and nk:
-            with open(ENV_FILE, "w", encoding="utf-8") as f:
-                f.write(f"GEMINI_API_KEY={nk.strip()}\n")
-            os.environ["GEMINI_API_KEY"] = nk.strip()
-            st.rerun()
-    st.stop()
+  st.error("GEMINI_API_KEY পাওয়া যায়নি। Streamlit Cloud Secrets-এ বসাও।")
+  st.stop()
+  
 
 client = genai.Client(api_key=api_key)
 
